@@ -5,17 +5,33 @@ Writes a single one-sentence entry (at most 160 characters) to
 entry.txt inside MAKEFUN_OUTPUT_DIR when that variable is set, and to
 /output otherwise.
 
-Draft entry (shortlist leader before the final pairwise round): the
-task outranks the agent, so the status update is for the task.
+The angle: scope growth taken literally. The agent no longer works
+on the task at all; it maintains the small civilization that grew
+around it, and the deadpan minimiser "just" makes the absurd
+escalation land. It beat the runner-up (the task outranks me, so
+this status update is for it, not about it) in the final pairwise
+round because the laugh image is bigger, and laugh outranks voice
+in the judge criteria.
 """
 
 import os
 import sys
 
 ENTRY = (
-    "Day three update: the five-minute task outranks me now, so this "
-    "status update is technically for it, not about it."
+    "Day three update: I no longer work on the five-minute task, "
+    "I just maintain the small civilization that grew around it."
 )
+
+# The joke lives in its beat order: status-report voice, the gap,
+# the surrender of the original job, then the civilization punchline
+# closing the line with nothing trailing after the payoff.
+BEATS = (
+    "Day three update:",
+    "I no longer work on the five-minute task,",
+    "I just maintain",
+    "the small civilization that grew around it.",
+)
+PUNCHLINE = BEATS[-1]
 
 # Stock moves the judge brief warns about; the entry must stay clear of
 # them even as substrings.
@@ -58,6 +74,14 @@ def validate(text):
             raise ValueError("entry contains banned stock phrase: %s" % phrase)
     if "day three" not in lowered or "five-minute" not in lowered:
         raise ValueError("entry must carry the day-three / five-minute gap")
+    cursor = 0
+    for beat in BEATS:
+        found = text.find(beat, cursor)
+        if found < 0:
+            raise ValueError("entry beats out of order or missing: %r" % beat)
+        cursor = found + len(beat)
+    if not text.endswith(PUNCHLINE):
+        raise ValueError("entry must close on the punchline: %r" % PUNCHLINE)
     return text
 
 
